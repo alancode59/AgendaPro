@@ -1,0 +1,59 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agenda-clinica-app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - vendor_data:/var/www/html/vendor
+      - writable_data:/var/www/html/writable
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      bash -lc "if [ ! -f /var/www/html/vendor/autoload.php ]; then composer install --no-interaction; fi &&
+      mkdir -p /var/www/html/writable/cache /var/www/html/writable/logs /var/www/html/writable/session /var/www/html/writable/uploads &&
+      chown -R www-data:www-data /var/www/html/writable &&
+      chmod -R 775 /var/www/html/writable &&
+      apache2-foreground"
+
+  db:
+    image: mysql:8.0
+    container_name: agenda-clinica-db
+    restart: always
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: agenda_clinica
+      MYSQL_USER: ci4user
+      MYSQL_PASSWORD: ci4pass
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: agenda-clinica-phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  vendor_data:
+  writable_data:
