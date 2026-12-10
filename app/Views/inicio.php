@@ -1,56 +1,21 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Prueba CodeIgniter + MySQL</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            background: #f4f6f8;
-        }
-        .card {
-            max-width: 700px;
-            margin: auto;
-            background: white;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-        }
-        .dato {
-            background: #eef5ff;
-            border-left: 5px solid #2b6cb0;
-            padding: 16px;
-            border-radius: 8px;
-        }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h1>Proyecto agenda-clinica</h1>
-        <p>La página está cargando un dato desde el backend...</p>
-        <div id="resultado" class="dato">Cargando información...</div>
+<?= $this->extend('layout') ?>
+
+<?= $this->section('contenido') ?>
+<div class="mb-6">
+    <h1 class="titulo-pagina">Hola, <?= esc(session('nombre')) ?></h1>
+    <p class="subtitulo-pagina first-letter:uppercase"><?= fecha_es(date('Y-m-d'), 'larga') ?></p>
+</div>
+
+<section class="panel vacio">
+    <span class="mb-4 grid h-12 w-12 place-items-center rounded-full bg-uva-50 text-uva-600"><?= icono('calendario') ?></span>
+    <p>Aquí va a vivir el calendario de citas. Primero registraremos pacientes, y después la agenda.</p>
+    <div class="mt-5 flex flex-wrap justify-center gap-2">
+        <span class="insignia insignia-programada">Programada</span>
+        <span class="insignia insignia-confirmada">Confirmada</span>
+        <span class="insignia insignia-atendida">Atendida</span>
+        <span class="insignia insignia-no_asistio">No asistió</span>
+        <span class="insignia insignia-cancelada">Cancelada</span>
     </div>
-
-    <script>
-        async function cargarMensaje() {
-            try {
-                const res = await fetch('/api/mensaje');
-                const data = await res.json();
-
-                document.getElementById('resultado').innerHTML = `
-                    <h2>${data.titulo}</h2>
-                    <p>${data.contenido}</p>
-                `;
-            } catch (error) {
-                document.getElementById('resultado').innerHTML = `
-                    <strong>Error:</strong> No se pudo obtener el dato del backend.
-                `;
-                console.error(error);
-            }
-        }
-
-        cargarMensaje();
-    </script>
-</body>
-</html>
+    <button type="button" class="btn btn-primario mt-6" onclick="App.toast('El layout ya funciona.')">Probar un aviso</button>
+</section>
+<?= $this->endSection() ?>
